@@ -12,22 +12,27 @@
 \begin{document}
 \maketitle
 
-Here are somewhat casual and expressly long-form notes on formal languages and automata, so long-form an interpreting machine might begin to ask whether they terminate at all. These are trying to act as something of verbal `tidbits' for helping pump motivations for key ideas. Topics are drawn from Prof. Michael Shindler's CS 162 course on the subject.
+Here are somewhat casual long-form notes on formal languages and automata, trying to act as verbal `tidbits' to help pump motivation for key ideas. These were made for Prof. Michael Shindler's CS 162 course at UCI.
 
-\section{Relation between languages and automata}
-A study into \emph{languages} and \emph{machines} immediately gives rise to the question of how these two are related. Indeed, a formalization of the correspondence between languages and automata needed to be provided for the development of the theory of computation.
+\section{Logic and set theory}
+//not part of cs162, juts for fun
 
-The \textbf{Chomsky hierarchy}
+\section{Formal languages: intro}
+We are interested then to formalize the question of \emph{How do we specify a language?} with the task of articulating \textbf{language recognition devices}. Therefore we 
 
-We proceed with a more detailed look into what these different models of computation can and can not do.
+Study into languages and the machines that recognize/generate them immediately gives rise to the question of how the two are related. An important formalization of the correspondence between languages and automata was provided by Chomsky in 
 
-\section{Regular languages and finite state automata}
-The simplest kind of machine 
+\section{Regular languages and finite state machines}
+// ill finish reg+CF langs in time for the final.
+
+Therefore every finite language is automatically regular. 
 
 \section{Context-free languages and pushdown automata}
+Consider the language $\{a^nb^n \mid n \text{ is an integer}\}$. This is not a regular language; an FSM could not be conceived to `count' the number of a's and match it to the number of b's. To achieve this more powerful ability we introduce another model of computation, the \textbf{pushdown automata} (PDA), which appends a \emph{stack} we can either `push' symbols onto or `pop' symbols off. Intuitively, this grants something of a memory -- whereas FSMs are limited to `seeing' its current state, equipping ourselves with a stack enables us to `track' symbols. Examples are instructive.
 
+Sadly, pushing and popping, delicious as they may be, can not do everything. For example, now consider the language $\{a^nb^nc^n \mid n \text{ is an integer}\}$. 
 
-\section{Turing machines and decidability}
+\section{Decidable and recognizable languages and Turing machines}
 
 Recall a Turing machine (TM) is a more powerful kind of automaton than we’ve seen before; see other materials for a formalization. As normal, it’s going to specify, upon any input $w$, a particular sequence of configurations. Here a configuration is simply a specification of the state $M$ is in, the symbol in the current tape square, the symbol that is to be written in that tape square, and the next state, and we say some configuration $C_i$ \emph{yields} $C_{i+1}$. This sequence of configurations is called $M$'s \emph{computation} on that input, and for TMs has 3 possible fates: halt in an accept state, halt in a reject state, or enter an infinite loop where the machine never halts. Exactly that set of strings which, upon being fed through our TM, are accepted, comprise the language of the TM. I.e. for every TM, $M$, we have a $L(M)$.  
 
@@ -39,10 +44,9 @@ To get started with building a decider, recall that formally, deciders (and mach
 
 So the `problem' of determining whether we can know if \emph{some} thing has \emph{some} property is formalized into the question of determining whether a \emph{language} is decidable. When we talk about decidable or undecidable `problems,' we are just considering the decidability or undecidability of a \emph{language} that collects many solved instances of the `problem.'
 
-\newpage
 Here are a bunch of problems we show to be decidable or not. In \textcolor{red}{red} are key ones from lecture.
-\section{Problems involving regular languages}
-\subsection{\textcolor{red}{Acceptance problem $A_{DFA}$}}
+\subsection{Problems involving regular languages}
+\subsubsection{\textcolor{red}{Acceptance problem $A_{DFA}$}}
 Suppose we’re interested in the property, \emph{is a DFA that accepts a string}. That is, we want to ask – for any given DFA and any given string, is the string accepted by the DFA? This is called the \textbf{acceptance problem}, the language consisting of DFAs and strings for which the answer is yes. Formally, of course, the language is not a mix of DFAs and strings but a \emph{set of strings encoding such DFA-string pairs} – we denote these of the form $\langle M, w \rangle$ where M is a DFA and $w$ is a string in $L(M)$ – where the string is accepted by the DFA in its pair. In other words, our property described more accurately is something like \emph{‘is a machine-string pair s.t. the machine’s a DFA and the string’s in the language of the DFA.’} Moreover we ask, can we get an answer for every such DFA-string pair? If the answer to this is \emph{yes}, then our language is decidable and we can provide a decider. If we can specify an algorithm for what some machine we build would do to determine \emph{yes} or \emph{no}, that is, terminate in a finite amount of time, we have successfully described a decider. Let’s imagine what this decider, call it $D$, would do at a high level. Note that within the quotation marks, if we say ``we” we are referring to \emph{what the decider is doing}.
 \begin{quote}
 ``On input $\langle M, w \rangle$ where $M$ is a DFA and $w$ a string in $\Sigma^*$: \textcolor{gray}{// at a lower level, this machine will have to check first that the TM is given as input $\langle M, w \rangle$, $M$ is a DFA and w is a string, and our representation is valid.}
@@ -59,13 +63,13 @@ Formally, we can say that this language, call it $A_{DFA}$, where
 \[ A_{DFA} = \{\langle M, w\rangle \mid M \text{ is a DFA and } w \in L(M)\} \]
 is decidable, as we've provided a decider $D$ for it.
 
-\subsection{\textcolor{red}{Acceptance problem $A_{NFA}$}}
+\subsubsection{\textcolor{red}{Acceptance problem $A_{NFA}$}}
 Same thing as above except our decider can first convert our NFA to a DFA, then for every NFA-string pair, run it through the $D$ we built that decides $A_{DFA}$.
 
-\subsection{\textcolor{red}{Acceptance problem $A_{REX}$}}
+\subsubsection{\textcolor{red}{Acceptance problem $A_{REX}$}}
 We simply build an NFA for our regular expression in question and then use $A_{NFA}$ to determine whether our input string is a member of the NFA's language.
 
-\subsection{\textcolor{red}{Emptiness problem $E_{DFA}$}}
+\subsubsection{\textcolor{red}{Emptiness problem $E_{DFA}$}}
 The emptiness problem is 
 \[E_{DFA} = \{\langle M \rangle \mid M \text{ is a DFA and } L(M) = \emptyset\}\]
 
@@ -73,13 +77,13 @@ We want to know whether it’s decidable. I.e., we’re trying to ask, ‘can we
 \begin{quote}
 “On input $\langle M \rangle$, where $M$ is a DFA:
 \begin{quote}
-Perform a breadth-first search (BFS) \textcolor{gray}{//this }, removing all `unreachable' states.
+Perform a breadth-first search (BFS) \textcolor{gray}{//this}, removing all `unreachable' states.
 
 If there are any $f \in F$ (any final states in the set of all the machine's final states) remaining, we reject, because this means $M$ accepts some string, so $L(M)$ is not empty. Otherwise, accept."
 \end{quote}
 \end{quote}
 
-\subsection{\textcolor{red}{Equivalence problem $EQ_{DFA}$}}
+\subsubsection{\textcolor{red}{Equivalence problem $EQ_{DFA}$}}
 The equivalence problem asks whether two machines have the same language:
 \[EQ_{DFA} = \{\langle M_1, M_2 \rangle \mid L(M_1) = L(M_2)\}\]
 Is there a way for us to evaluate \emph{any two DFAs} and know whether they have the same language or not? Well, another way to say the languages are equivalent is if the set of strings in $M_1$ and not $M_2$ is empty, and the set of strings in $M_2$ and not $M_1$ is empty. So we just need to describe the union of these sets as one set (one language) and use our emptiness decider to tell us whether that language is empty, in which case we accept. This works because recall we'll be able to build a DFA for each of the languages (by definition), and since these regular languages are closed under intersection, complement, and union, we'll be able to build a DFA for the language we've built using those operations. Let's build a decider:
@@ -95,32 +99,29 @@ Construct another DFA, call it $B$, that recognizes the language \[(L(M_1) \cap 
 Run $E_{DFA}$ on input $\langle B \rangle$. If it accepts, we accept. If not, we reject."
 \end{quote}
 
-\subsection{DFAs that accept a palindrome}
+\subsubsection{DFAs that accept a palindrome}
 Our language describes those DFAs which accept a palindrome, and we'd like to know if we can decide it. For every string encoding DFA $D$, we can construct a grammar $G$ that will generate the language $L(D) \cap \{w \mid w = w^R\}$ then use our emptiness decider for $E_{CFG}$ to tell us whether $L(G)$ is empty, in which case we reject, otherwise accept.
 
-\subsection{DFAs whose language is not recognized by a smaller DFA}
+\subsubsection{DFAs whose language is not recognized by a smaller DFA}
 Suppose we have a DFA $D$ with a language $L(D)$. We'd like to know whether there exists a smaller DFA $D'$ that can also recognize $L(D)$. There are a finite number of DFAs smaller than $D$ -- if our alphabet has $\mid \Sigma \mid$ characters and $q$ states, we have a maximum of $q^{(q \cdot \mid \Sigma \mid)}$ possible distinct transitions. So for each such $D'_i$ just use our decider for $EQ_{DFA}$ to determine whether $L(D) = L(D')$ and accept iff once it's checked all, the decider has not produced a single yes. 
 
+\subsection{Problems involving context-free languages}
+\subsubsection{Acceptance problem $A_{CFG}$}
 
-\newpage
-\section{Problems involving context-free languages}
-\subsection{Acceptance problem $A_{CFG}$}
-
-\subsection{Acceptance problem $A_{PDA}$}
+\subsubsection{Acceptance problem $A_{PDA}$}
 Since PDAs can be converted into CFGs, our decider here can simply perform this conversion and then decide it with our decider for $A_{CFG}$.
 
-\subsection{Emptiness problem $E_{CFG}$}
+\subsubsection{Emptiness problem $E_{CFG}$}
 Suppose we have a grammar. We say variables are \emph{productive} if they can eventually generate only terminals, and \emph{unproductive} otherwise. We can procedurally determine which is which by the following: mark all terminals with an $x$. Then mark all variables $A$ of the form $A \to x^+$ (consisting of only and at least one of $x$) with an $x$. Continue this process until no more rules can be marked. Check if the starting symbol $S$ is marked with an $x$. If it is, there's a way to eventually generate a string, so the language of the grammar is non-empty, otherwise it's empty -- this is what a decider for $E_{CFG}$ could tell us.
 
-\subsection{Equivalence problem $EQ_{CFG}$}
+\subsubsection{Equivalence problem $EQ_{CFG}$}
 undecidable!!
 
-\subsection{CFGs that generate an input string as substring}
+\subsubsection{CFGs that generate an input string as substring}
 Given a CFG $G$, can we determine whether it generates a string containing an input $w$ as a substring? What our decider can do is, on input $\langle G, w \rangle$, construct a $G'$ that generates $L(G) \cap \Sigma^* w \Sigma^*$. We can then use our emptiness decider to tell us whether $L(G')$ is empty, in which case we reject, otherwise we reject.
 
-\newpage
-\section{Problems involving Turing-recognizable languages}
-\subsection{\textcolor{red}{Acceptance problem $A_{TM}$}}
+\subsection{Problems involving Turing-recognizable languages}
+\subsubsection{\textcolor{red}{Acceptance problem $A_{TM}$}}
 The acceptance problem asks whether for every TM and a given input string, we'll know whether the string's accepted by the TM or not:
 \[A_{TM} = \{\langle M, w \rangle \mid M \text{ is a TM and } w \in L(M)\}\]
 
@@ -158,7 +159,7 @@ We have a contradiction! We've just tried to tell ourselves that $E$ is going to
 
 It might seem we were toast from the moment we supposed that there existed a decider for telling whether or not a TM accepts a string, because this is implicitly asking the decider to tell us the answer to \emph{what the TM does when it halts}. I.e., because we've tried to say \emph{yes} or \emph{no} to the accept question, we've presupposed that the TM halts at all (to tell us whether it accepts or rejects), but what if our TM happens to infinitely loop on our string? Our poor decider could not know. This idea will be captured by the halting problem.
 
-\subsection{\textcolor{red}{Halting problem $HALT_{TM}$}}
+\subsubsection{\textcolor{red}{Halting problem $HALT_{TM}$}}
 The halting problem asks whether a given TM will halt or not on a given input string:
 \[HALT_{TM} = \{\langle M, w \rangle \mid M \text{ is a TM and } M \text{ halts on input } w\}\]
 Idea: suppose we did have some decider $D$ for this language. Then for any TM-string pair, we can determine whether it will halt or not. Therefore, if we can check that it halts, then we can simulate $M$ in a finite amount of time. If we can do so, then at the end of the finite number of steps that $M$ has taken on an input string, we can accept if $M$ accepts it and reject if $M$ rejects it. Then there exists some decider for $A_{TM}$, but we've already seen $A_{TM}$ is undecidable. This is a contradiction and so $HALT_{TM}$ is undecidable. Let's write out pseudocode for the decider $D'$ $A_{TM}$ that we would've been able to derive if a decider for $HALT_{TM}$ existed:
@@ -187,7 +188,7 @@ What we've done is built up a way to decide $A_{TM}$ taking advantage of the sup
 
 $\therefore \neg \exists D$ for $HALT_{TM}$ (by (1) and (3))
 \end{quote}
-\subsection{\textcolor{red}{Emptiness problem $E_{TM}$}}
+\subsubsection{\textcolor{red}{Emptiness problem $E_{TM}$}}
 We'd like to know whether this is decidable:
 \[E_{TM} = \{\langle M \rangle \mid M \text{ is a TM and } L(M) = \emptyset\}\]
 Similar to the last problem, we're going to suppose that we can indeed make a decider $D$ that decides whether any $L(M)$ is empty, and  as a result derive a successful $A_{TM}$ decider, realize we can't have such an $A_{TM}$ decider, and so conclude that our decider can't exist. What this will look like is to build an $A_{TM}$ decider using the assumption that we have a decider $E$ for $E_{TM}$. 
@@ -211,7 +212,7 @@ If $E$ accepts, our $L(M')$ is empty which means $M$ didn't accept our $w$, so w
 \end{quote}
 Well, looks like we've wound up with a way to decide $A_{TM}$, which is too good to be true, so the emptiness problem for TMs is undecidable.
 
-\subsection{\textcolor{red}{Equivalence problem $EQ_{TM}$}}
+\subsubsection{\textcolor{red}{Equivalence problem $EQ_{TM}$}}
 We ask about whether we can know two TMs have the same language:
 \[EQ_{TM} = \{\langle M_1, M_2 \rangle \mid L(M_1) = L(M_2)\}\]
 Let's suppose we've got such a decider, $D$ that decides $EQ_{TM}$. What monstrosity might we build with it?
@@ -229,13 +230,13 @@ If $D$ accepts, we accept. If $D$ rejects, we reject."
 
 We've just built a decider that tells us whether $M$ is empty or not! But we know $E_{TM}$ is undecidable. So $EQ_{TM}$ must be undecidable.
 
-\subsection{\textcolor{red}{Acceptance problem $A_{LBA}$}}
+\subsubsection{\textcolor{red}{Acceptance problem $A_{LBA}$}}
 A linear bounded automaton (LBA) is a special, restricted type of TM that never moves its head past the input tape. 
 \[A_{LBA} = \{\langle M, w \rangle \mid M \text{ is an LBA and } w \in L(M)\}\]
 
 Is this decidable? Well, not being able to move outside of the input tape constricts the range of possible configurations. In particular, an LBA with $q$ states, $g$ symbols in the tape alphabet, and a tape length of $n$ has $qng^n$ possible distinct configurations. Therefore if we try to simulate an LBA and start to perform greater than $qng^n$ configurations, we know we've entered an infinite loop and can reject. So this is decidable.
 
-\subsection{\textcolor{red}{Emptiness problem $E_{LBA}$}}
+\subsubsection{\textcolor{red}{Emptiness problem $E_{LBA}$}}
 We'd like to know if the language of any such LBA recognizes is empty or not:
 \[E_{LBA} = \{\langle M \rangle \mid L(M) = \emptyset\}\]
 Assume a decider $D$ decides $E_{LBA}$ and let's try to solve $A_{TM}$:
@@ -248,15 +249,41 @@ Run our decider $D$ for $E_{LBA}$ on $\langle B_{M, w} \rangle$. If $D$ accepts,
 \end{quote}
 \end{quote}
 
-\subsection{A TM that eventually writes a blank on an input}
+\subsubsection{A TM that eventually writes a blank on an input}
 We're asking, can we know whether a TM $M$, on reading a string $w$, will eventually write a blank or not? We reduce the \emph{halting} problem to this one. The strategy here is to get a setup where if we know the TM writes a blank or not, we immediately know whether the TM halts or not. We might imagine hijacking $M$ so that when it's supposed to halt, it actually writes a blank; then our decider can tell us `$M$ wrote a blank!' and then we can decide `$M$ halted!'. But instead of hijacking $M$ itself, on input $M$ and $w$, we construct another $M'$ that behaves just like $M$ except it halts in exactly the cases where $M$ writes a blank. 
 
 The way we can make $M'$ do this is the following. We first need to make sure that any blank-writing steps in $M$'s computation of $w$, $M'$ doesn't write, otherwise with our plan, we'd end up deciding $M$ halts when all it did was write a blank. So replace all the blanks in $M$'s transition function with another symbol $x$. Then replace all transitions with \emph{halt} states in $M$ with blank-writing transitions. Then run the decider to check whether $M$ on $w$ wrote a blank, and if it accepts, we accept -- i.e., we determine $M$ has halted.
 
-\subsection{Acceptance of the reverse of an accepted string}
+\subsubsection{Acceptance of the reverse of an accepted string}
 Our language is the set of $\langle M \rangle$ where $M$ is a TM that accepts $w^R$ whenever it accepts $w$. Our goal is going to be to try to solve the acceptance problem -- to know whether $M$ accepts some $w$. What we want is a machine $P$ that accepts some $x$, then is fed into our decider to tell us whether $P$ accepts $x^R$; in exactly the cases it does we accept a $\langle M, w \rangle$, else we reject. 
 
 The way we might make $P$'s acceptance of $x^R$ depend on $M$ accepting $w$ is as follows. Here's what $P$ does: on reading $x$, if it is not 10 or 01, reject. If $x$ is 10, accept. If $x$ is 01, feed it through $M$ and accept if $M$ does, else reject. Then run a decider for our original problem on $P$. If it accepts, this means in every case where $P$ accepts an input, it accepts its reverse. It could also mean
+
+\newpage
+\section{Polynomial-time languages ($\mathcal{P}$ and $\mathcal{NP}$) and time-bounded Turing machines}
+We just saw how `solving a problem' is an activity of specifying a TM that can tell us the answer, which is an activity of writing out an algorithm that this TM `does' in order to arrive at that answer. We'll notice that different problems are differently `hard.' We already saw this notion with our study of different models of computation with different powers (e.g., the pushdown automata with a stack means it can recognize a larger class of languages than can the finite state machine). One way we might use this notion and quantitate it in the case of TMs of decidable languages is describing different \emph{running times} for the algorithms they take to solve the problem, i.e., different degrees of \textbf{time complexity}. For deterministic TMs, the time complexity is defined as a function of the size of the input. We might classify TMs by what their functions look like. 
+
+$TIME(n) \subset TIME(nlog_n) \subset TIME(n^2) \subset TIME(n^3) \subset TIME (n^k) \subset TIME(2^n)$
+
+Note that these are all proper subsets.
+
+\subsection{defns}
+P is the set of languages decidable by a deterministic TM in polynomial time. 
+
+NP is the set of languages decidable by a nondeterministic TM in polynomial time.
+
+``unlike the notion of decidability, $\mathcal{P}$ and efficient computation are concepts of earthly, practical motivation'' (Lewis and Papadimitriou, p. 329)
+
+For a problem to be NP-complete means that if it were to turn out that it were actually in class P (i.e., we found a polynomial-time NTM for it), then this implies we could do this for \emph{every} NP problem and P = NP. Informally this captures the idea that the problem is `really, actually, properly NP' -- for other NP problems that are \emph{less so}, perhaps it'd be not so consequential if they were actually polynomial-time solvable by a deterministic TM and all we've shown is our problem was easier than we thought it was. But when we denote a problem \emph{NP-complete}, we're saying that this is such a hard problem that a proof of polynomial-time solvability by a deterministic TM would demonstrate \emph{all other NP problems} are also. 
+
+Therefore it's helpful to qualify a problem as NP-complete with 2 criteria: it's in the class NP (of course), and it's what's called \emph{NP-hard}, which means it's \emph{at least as hard as every problem in NP}. That is, we're not considering those problems for which providing a polynomial-time DTM would be not terribly surprising, but rather those problems which are so hard it is total bananas to imagine discovering one and if we did we'll have proven P = NP. 
+
+So how do we start to handle all of our problems with our new notion of hardness? Cook and Levin gave a proof that the SAT problem is properly one such problem, i.e., they proved SAT is NP-complete. Therefore it is \emph{the} problem where we can say, if we can solve this in polynomial time with a DTM, we can solve any other NP problem just the same. 
+
+OK. For the purpose of this course, a detailed look at the Cook-Levin theorem is not needed but is interesting and I'll fill it in after the final. The important thing is they established \textbf{the first NP-complete problem}, SAT, which allows us now to prove by contradiction that other problems are NP-complete: if we can reduce SAT to our problem, we'll have shown an NP-complete problem is actually solvable and therefore we can conclude our problem is NP-complete.
+
+\subsection{probs}
+Let's look at some examples of such reductions. 
 
 \newpage
 \section{Helpful things}

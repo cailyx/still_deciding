@@ -12,35 +12,83 @@
 \begin{document}
 \maketitle
 
-Here are somewhat casual long-form notes on formal languages and automata, trying to act as verbal `tidbits' to help pump motivation for key ideas. These were made for Prof. Michael Shindler's CS 162 course at UCI.
+Here are my personal notes on formal languages and automata. By personal, I mean the goal was to discuss select favorite topics in a way I find interesting and intuitive, excluding much expository and technical detail. This is otherwise present in (and my learning draws extensively from) the union of the following resources: M. Shindler's CS 162 at UC Irvine (taken Spring 2026), H. Lewis's and C. Papadimitriou's \emph{Elements of the Theory of Computation}, H. Porter's ``Theory of Computation'' course (available on YouTube), R. Dougherty's videos (Easy Theory on YouTube), and S. Har-Peled and M. Parthasarathy's CS 373 at UIUC course notes (available as PDF). 
 
 \section{Logic and set theory}
-//not part of cs162, juts for fun
+This section briefly sets up the founding conceptual issues that gave rise to some of the developments described later. 
 
+\newpage
 \section{Formal languages: intro}
-We are interested then to formalize the question of \emph{How do we specify a language?} with the task of articulating \textbf{language recognition devices}. Therefore we 
+Consider a set of things. Consider, for example, the language we are using now to communicate ideas -- we are sequentially providing objects like nouns, verbs, connecting words like ``and,'' and so on. Why does this work at all? Suppose, in response to this question, we try to describe what we're doing by first enumerating all the ``atomic units'' of this language, like the very words we're using. ``Hello,'' ``um,'' ``almond,'' ``globular,'' ``or,'' ``Hello, do you want a globular almond?'', etc. \ldots quickly this will seem unsatisfying. I.e., we are wanting of a formalization of the question of \emph{How do we specify a language?}. So we introduce the task of articulating \textbf{language recognition devices}, which we will see capture a notion of language .
 
 Study into languages and the machines that recognize/generate them immediately gives rise to the question of how the two are related. An important formalization of the correspondence between languages and automata was provided by Chomsky in 
 
+With a formalization of languages in hand, we were in a position to classify them according to their power. The Chomsky hierarchy does just this: in order of increasing scope, we have the regular, context-free, Turing-decidable, Turing-recognizable, and non-Turing-recognizable languages.
+
+Now we will see that there are two kinds of representations of languages: \textbf{procedural} (e.g., NFAs/DFAs, PDAs) and \textbf{declarative} (e.g., regular expressions, context-free grammars). Importantly, equivalence is not a trivial happen-stance and a demonstration is required by proof.
+
+\newpage
+\section{Simplest models of computation}
+Look-up tables, combinatorial logic circuits, and basic decision trees make up the weakest class of computation systems.
+
+\newpage
 \section{Regular languages and finite state machines}
-// ill finish reg+CF langs in time for the final.
+The next-simplest model of computation is the finite state machine (FSM), a 5-tuple consisting of a set of states, an alphabet, a transition function, the start state, and the set of final states. Here are brief remarks and highlights of some results we encounter.
 
-Therefore every finite language is automatically regular. 
+\paragraph{The deterministic finite automaton (DFA) and non-deterministic finite automaton (NFA) are mathematical constructions for understanding computation.} 
 
+\paragraph{The DFA is equivalent in power to the NFA.}
+
+\paragraph{Regular languages are closed under complement, union, intersection, concatenation, and Kleene star.}
+
+\paragraph{Every finite language is automatically regular.} We can construct an FSM to recognize some particular (finite) sequence of symbols, so we can imagine building a (perhaps giant, if so needed) one to recognize a finite set of strings.
+
+\paragraph{NFAs and regular expressions are equivalent.}
+We first realize that given a regex, we can build an NFA for it. 
+
+Next we see that given an NFA, we can provide a regex for it. We do this by building successively smaller NFAs with regex transitions to capture intermediary steps in the NFA until we have a single regex transition. This is called ``ripping'' states.
+
+\paragraph{There are countably infinite regular expressions but uncountably infinite languages; therefore non-regular languages exist.}
+
+\paragraph{The pumping lemma for regular languages specifies membership in the set of regular languages.} What distinguishes regular from non-regular languages? Let's ask what crucially the regular languages share which non-regular languages may not. First, . Second,
+\begin{quote}``Regular languages with an infinite number of strings have infinite subsets with a certain simple repetitive structure that arises from a star in a corresponding regular expression or a cycle in the state diagram of a finite automaton. This would lead us to expect, for example, that $\{a^n : n \text{ is prime}\}$ is not regular, since there is no simple periodicity in the set of prime numbers'' (Lewis and Papadimitriou, p. 75). 
+\end{quote}
+
+Otherwise said, the intuition here is that for any string at least as large as the number of states in some DFA (which can always be constructed for any regular language), we know there has to have been some looping going on -- that is, we must have visited the same state twice (by the pigeonhole principle). So long as that state we're looping in leads to the final state, we should be able to generate infinitely many strings, simply by looping more times. Here is that formalized into the pumping lemma:
+
+\begin{quote}
+$L$ is regular $\iff \exists p \, \forall w \left( |w| \ge p \implies \exists x, y, z \left( w = xyz \land |xy| \le p \land |y| \ge 1 \land \forall i \ge 0 \, xy^iz \in L \right) \right)$
+\end{quote}
+In English this is saying, $L$ is regular iff there's a $p$ where for any string $w$ longer than $p$, $w$ can be broken into 3 parts $xyz$ where $xy$ is at most the length of $p$, $y$ is at least 1, and any strings we build with 0 or more copies of $y$ are still in the language. In a more informal way this is saying, any string in the language large enough for us to know the reading DFA would've looped on it, should theoretically be able to loop however many times it wants to without `escaping' the path to the final state, i.e., should be able to be `pumped' and still be in the language.
+
+Here's a splendid example:
+
+
+\newpage
 \section{Context-free languages and pushdown automata}
 Consider the language $\{a^nb^n \mid n \text{ is an integer}\}$. This is not a regular language; an FSM could not be conceived to `count' the number of a's and match it to the number of b's. To achieve this more powerful ability we introduce another model of computation, the \textbf{pushdown automata} (PDA), which appends a \emph{stack} we can either `push' symbols onto or `pop' symbols off. Intuitively, this grants something of a memory -- whereas FSMs are limited to `seeing' its current state, equipping ourselves with a stack enables us to `track' symbols. Examples are instructive.
 
+\paragraph{The pumping lemma for context-free languages specifies membership in the set of context-free languages.}
 Sadly, pushing and popping, delicious as they may be, can not do everything. For example, now consider the language $\{a^nb^nc^n \mid n \text{ is an integer}\}$. 
 
-\section{Decidable and recognizable languages and Turing machines}
+The idea here is quite similar to the pumping lemma for regular languages. The intuition for the ability to pump a string that remains in the context-free language is as follows. Just as we'll consider strings in a regular language that are sufficiently long for a DFA to loop over some key state (providing the basis for us to `pump' it legally), we'll consider strings (in CNF?) in a context-free language whose generation can be represented in a parse tree that can infinitely expand at some key point, and this will too provide the basis for us to `pump' here legally. Just like we can always generate one more string in a regular language by letting ourselves loop on state that leads to a final state, we can always `expand' our parse tree by generating more and more subtrees. Let's take a look at how this expansion would look like. A really excellent visual is provided in the notes by S. Har-Peled and M. Parthasarathy, pp. 107-108. Briefly, suppose we have a string that's been generated by a rule that transforms a non-terminal $R$ into terminal $r$. This `stops' our tree right there and will always be one piece, and generated last. What if we wanted to transform our $R$ into more $R$'s before taking this stop? (And, this is the part we can do as many times as we'd like!) Then any $R$ to $R$ conversion will expand out symmetrically on either side of the final $r$. Then we can conceive of our string as having essentially 5 parts -- the two parts at the beginning and end, respectively (expanded and generated earlier/outside of our region of interest), then two parts adjacent to them that are the places of expansion, and final our middle piece that just came from the final use of the $R$ to $r$ rule.
 
-Recall a Turing machine (TM) is a more powerful kind of automaton than we’ve seen before; see other materials for a formalization. As normal, it’s going to specify, upon any input $w$, a particular sequence of configurations. Here a configuration is simply a specification of the state $M$ is in, the symbol in the current tape square, the symbol that is to be written in that tape square, and the next state, and we say some configuration $C_i$ \emph{yields} $C_{i+1}$. This sequence of configurations is called $M$'s \emph{computation} on that input, and for TMs has 3 possible fates: halt in an accept state, halt in a reject state, or enter an infinite loop where the machine never halts. Exactly that set of strings which, upon being fed through our TM, are accepted, comprise the language of the TM. I.e. for every TM, $M$, we have a $L(M)$.  
+Here's that, formally:
+
+$L$ is CF $\iff \exists p \, \forall w \left( |w| \ge p \implies \exists u, v, x, y, z \left( w = uvxyz \land |vxy| \le p \land |vy| \ge 1 \land \forall i \ge 0 \, uv^ixy^iz \in L \right) \right)$
+
+This is saying, $L$ is context-free if there's some $p$ where for any string $w$ longer than $p$, we have $w = uvxyz$ where the length of the middle $vxy$ piece is at most $p$, the 2 sandwiching pieces $vy$ are longer than one, and any string where we've pumped $v$ and $y$ will still be in the lagnuage.
+
+
+\newpage
+\section{Decidable and recognizable languages and Turing machines}
+A Turing machine (TM) is an even-more powerful kind of automaton than we’ve seen before. As normal, it’s going to specify, upon any input $w$, a particular sequence of configurations. Here a configuration is simply a specification of the state $M$ is in, the symbol in the current tape square, the symbol that is to be written in that tape square, and the next state, and we say some configuration $C_i$ \emph{yields} $C_{i+1}$. This sequence of configurations is called $M$'s \emph{computation} on that input, and for TMs has 3 possible fates: halt in an accept state, halt in a reject state, or enter an infinite loop where the machine never halts. Exactly that set of strings which, upon being fed through our TM, are accepted, comprise the language of the TM. I.e. for every TM, $M$, we have a $L(M)$.  
 
 Suppose we have a string and we want to check if our $M$ will accept or reject it, so we try to follow $C_1$, $C_2$, \ldots and perhaps it’s been quite a while – we find ourselves asking, are we going to reach a state eventually, or will $M$ keep running forever? If, \emph{for all strings}, not just the ones of its language, our $M$ is able to reach an accept or a reject state and not produce an infinite loop, we call $M$ a \emph{decider}. Otherwise $M$ is simply a \emph{recognizer}, that is, it simply meets the less strict requirement of accepting those strings in its language, but we don’t necessarily know whether it will halt on every possible input string. If we want to know in advance whether following a given input will eventually reach an answer, or if we’re just following the machine down its infinite loop \ldots we’ll be interested to ask, how can we know whether the machine $M$ of some language $L$ is a decider? That is, how can we \emph{know} if our machine is going to halt on every input or not? 
 
-The way we might treat this question is to first generalize to \emph{all} machines $M_1, M_2$, etc. and ask, can we know whether \emph{any} of these machines on \emph{any} input accepts or not? Then we ask, can we build \emph{another machine} that \emph{feeds as input} any such machine and string, that \emph{itself} can evaluate every input and say `yes, your machine accepts your string,' or `no, your machine doesn't accept your string'? In other words, it would be quite nice if we had a \emph{decider} that can simply tell us the answer for any machine and string. If we had such a thing, we have found a way to \emph{solve the problem} of determining whether or not the machine accepts the string for any machine-string pair.
+The way we might treat this question is to first generalize to \emph{all} machines $M_1, M_2$, etc. and ask, can we know whether \emph{any} of these machines on \emph{any} input accepts or not? Then we ask, can we build \emph{another machine} that \emph{feeds as input} any such machine and string, that \emph{itself} can evaluate every input and say `yes, your machine accepts your string,' or `no, your machine doesn't accept your string'? In other words, it would be quite nice if we had a \emph{decider} that can simply tell us the answer for any machine and string. If we had such a thing, we have found a way to \emph{solve the problem} of determining whether or not the machine accepts the string for any machine-string pair. (The construct we build, whether a true decider or not (we will see the answer later), is called the \textbf{universal Turing machine}).
 
-To get started with building a decider, recall that formally, deciders (and machines in general) recognize \emph{languages}, sets of strings. So if we want to evaluate \emph{machines} (and/or strings), we need to package the specification of a machine itself into a string, i.e. a linear sequence of symbols. Call this the representation of $M$, $\langle M \rangle$, which lists everything that defines $M$ -- the set of states, alphabet, transition function, start state, and set of final states. Now we can collect many such strings (encoding our machines) into a \emph{language}. What defines this language? Well, it's the language consisting of all $M$'s that satisfy some property $P$ -- in the above paragraph, our property of interest was \emph{a TM and a string where the TM accepts the string}. We want to get a machine that not only says ‘yes – some $\langle M_i \rangle$ here has whatever property $P$!’ but also will tell us, in the case that we feed in some $\langle M \rangle$ that doesn’t have property $P$, will tell us ‘no – this one doesn’t have property $P$!’ and \emph{never just leaves us hanging in an infinite loop}. If we’re successful, then this language – the set of strings that have the property – is \emph{decidable}, because the machine for our language can not only accept the right strings but also decidedly reject those strings that don’t have the property. 
+Let's return generally. To get started with trying to build any decider, recall that formally, deciders (and machines in general) recognize \emph{languages}, sets of strings. So if we want to use a machine (e.g., our universal TM) to evaluate \emph{another machine}, we need to package the specification of that machine itself into a string, i.e. a linear sequence of symbols. Call this the representation of $M$, $\langle M \rangle$, which lists everything that defines $M$ -- the set of states, alphabet, transition function, start state, and set of final states. Now we can collect many such strings (encoding our machines) into a \emph{language}. What defines this language? Well, it's the language consisting of all $M$'s that satisfy some property $P$ -- in the above paragraph, our property of interest was \emph{a TM and a string where the TM accepts the string}. We want our universal TM to not only says ‘yes – some $\langle M_i \rangle$ here has whatever property $P$!’ but also will tell us, in the case that we feed in some $\langle M \rangle$ that doesn’t have property $P$, will tell us ‘no – this one doesn’t have property $P$!’ and \emph{never just leaves us hanging in an infinite loop}. If we’re successful, then this language – the set of strings that have the property – is \emph{decidable}, because the machine for our language can not only accept the right strings but also decidedly reject those strings that don’t have the property. 
 
 So the `problem' of determining whether we can know if \emph{some} thing has \emph{some} property is formalized into the question of determining whether a \emph{language} is decidable. When we talk about decidable or undecidable `problems,' we are just considering the decidability or undecidability of a \emph{language} that collects many solved instances of the `problem.'
 
@@ -267,7 +315,6 @@ $TIME(n) \subset TIME(nlog_n) \subset TIME(n^2) \subset TIME(n^3) \subset TIME (
 
 Note that these are all proper subsets.
 
-\subsection{defns}
 P is the set of languages decidable by a deterministic TM in polynomial time. 
 
 NP is the set of languages decidable by a nondeterministic TM in polynomial time.
@@ -282,8 +329,41 @@ So how do we start to handle all of our problems with our new notion of hardness
 
 OK. For the purpose of this course, a detailed look at the Cook-Levin theorem is not needed but is interesting and I'll fill it in after the final. The important thing is they established \textbf{the first NP-complete problem}, SAT, which allows us now to prove by contradiction that other problems are NP-complete: if we can reduce SAT to our problem, we'll have shown an NP-complete problem is actually solvable and therefore we can conclude our problem is NP-complete.
 
-\subsection{probs}
-Let's look at some examples of such reductions. 
+\subsection{Proofs of $\mathcal NP$-completeness}
+I'm going to put the key ones we proved in lecture in \textcolor{red}{red}. These are the ones we can reduce to new problems of interest to demonstrate their $\mathcal NP$-completeness.
+
+Some general remarks. To demonstrate $\mathcal NP$-completeness, we demonstrate it's in $\mathcal NP$ and it's $\mathcal NP$-hard.
+
+First prove it's in $\mathcal NP$ by 
+
+Next we prove that it's $\mathcal NP$-hard. The idea here is, like with the undecidability proofs, reduction. If we know some $A$ is hard, and $A$ reduces to $B$, then $B$ is hard, as if it were easy, $A$ would be too. So we just provide a mapping from $A$ to $B$. Recall that a mapping basically considers every element in $A$ then provides a way to map it to $B$. Then automatically we have to conclude $B$ is $\mathcal NP$-complete for if it weren't, $A$ wouldn't be, but it is. Crucially, ``for our nafarious purposes we need \textbf{polynomial reductions}'' (p. 187, Hal-Peled and Parthasarathy). Otherwise we won't have found an efficient way to solve our $A$ with $B$. Also crucially, we need to ensure that yes-instances in $A$ map to yes-instances in $B$ (no false negatives), and no-instances in $A$ map to no-instances in $B$ (no false positives).
+
+\subsubsection{\textcolor{red}{$SAT$}}
+
+\subsection{\textcolor{red}{$\emph{k} \text{-} CLIQUE$}}
+This collects all the strings encoding graphs with vertices and edges such that there's a clique of size $k$.
+
+\subsubsection{\textcolor{red}{$INDEPENDENT \ SET$}}
+This collects all the strings encoding graphs with vertices and edges such that there's an independent set of size $k$. Suppose we have a graph in $\emph{k} \text{-} CLIQUE$. Our function to map instances here to instances in the independent set language is to take the complement of the edges. That is, suppose we have a string $\langle G(V, E) \rangle$ in $\emph{k} \text{-} CLIQUE$. Transform it into $\langle G(V, \overline{E})\rangle$. Therefore $\forall u,v \in \emph{k} \text{-} CLIQUE, (u, v) \in E \implies \forall u, v \in INDEPENDENT \ SET, (u, v) \notin E$.
+
+\subsubsection{\textcolor{red}{$VERTEX \ COVER$}}
+
+\subsubsection{\textcolor{red}{$DIRECTED \ HAMILTONIAN \ PATH$}}
+
+\subsubsection{\textcolor{red}{$3 \text{-} COLOR$}}
+
+\subsubsection{Positive-weight shortest path}
+suppose we've got a graph $G = (V, E)$ with two distinguished vertices s and t with weights w on the edges; we have an optimization problem to find the shortest (lowest-cost) path from s to t.
+The optimization prob can be expressed as the following decision problem: let L include the G, set of w, s, t, and C. we include our 2 points s and t and then have a task to get it costing at most C.
+
+This is in P because we can just run the algorithm and compare the shortest path to C.
+
+is the optimization ver in NP? yep, we just need to provide our certificate-- check start s, end t, every edge is in the graph, and total weight of edges in it is at most C.
+
+\subsubsection{Burr graph of order k} is a directed graph s.t. if u remove k vertices, there's a Ham path on the remaining vertices. the problem of deciding if a directed graph G is a burr graph of order k is NP complete.
+ie L = set of G,P,S s.t. after removing a subset S of vertices with size of S = k from G, the remaining graph has ham path P.
+U need to provide a verifier that does this: check size of S is k, check whether P is a simple path
+
 
 \newpage
 \section{Helpful things}
@@ -306,5 +386,32 @@ This is helpful for building deciders for problems involving CFLs.
 
 \subsection{Reduction of languages}
 Language $A$ reduces to language $B$, that is $A \leq_m B$ iff there exists a computable function $f \colon \Sigma^* \to \Sigma^* $ such that for every $x$, $x \in A \iff f(x) \in B$. If we're thinking about problems, each element $x \in A$ is an instance of some problem -- e.g., it might be some machine-string pair where the machine accepts the string -- that, if we have a reduction, maps onto an instance of a problem in $B$. 
+
+\newpage
+\section{For exam purposes: core problem types}
+This last section is mostly repeat material but organized as observations/strategies for solving the 4 core problem types tested in CS 162.
+
+\subsection{Prove a language is not regular}
+The goal is to assume regularity and pump according to the pumping lemma conditions, demonstrate how this procedure can yield a string not in the language, and thereby arrive at a contradiction that makes us say the language is not regular. Typically the way that we pump out of the language is to simply pick $p$ as the 
+
+\subsection{Prove a language is not context-free}
+The goal is the same as for regular languages. 
+
+\subsection{Prove a problem is not decidable}
+
+\subsection{Prove a problem is $\mathcal{NP}$-complete}
+We first show the language is in the class $\mathcal{NP}$, which just involves describing how a verifier could verify an instance of the problem in polynomial time. Then we need to demonstrate the language is $\mathcal{NP}$-hard. Hardness is defined as 
+
+
+
+
+
+
+
+
+
+
+
+
 
 \end{document}

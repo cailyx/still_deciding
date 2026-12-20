@@ -388,19 +388,9 @@ This is helpful for building deciders for problems involving CFLs.
 Language $A$ reduces to language $B$, that is $A \leq_m B$ iff there exists a computable function $f \colon \Sigma^* \to \Sigma^* $ such that for every $x$, $x \in A \iff f(x) \in B$. If we're thinking about problems, each element $x \in A$ is an instance of some problem -- e.g., it might be some machine-string pair where the machine accepts the string -- that, if we have a reduction, maps onto an instance of a problem in $B$. 
 
 \newpage
-\section{For exam purposes: core problem types}
-This last section is mostly repeat material but organized as observations/strategies for solving the 4 core problem types tested in CS 162.
-
-\subsection{Prove a language is not regular}
-The goal is to assume regularity and pump according to the pumping lemma conditions, demonstrate how this procedure can yield a string not in the language, and thereby arrive at a contradiction that makes us say the language is not regular. Typically the way that we pump out of the language is to simply pick $p$ as the 
-
-\subsection{Prove a language is not context-free}
-The goal is the same as for regular languages. 
-
-\subsection{Prove a problem is not decidable}
-
-\subsection{Prove a problem is $\mathcal{NP}$-complete}
-We first show the language is in the class $\mathcal{NP}$, which just involves describing how a verifier could verify an instance of the problem in polynomial time. Then we need to demonstrate the language is $\mathcal{NP}$-hard. Hardness is defined as 
+\section{Appendix}
+\subsection{Sets and functions}
+Here we lay down the basics on sets and functions so we're clear on such things used in proofs here (e.g., of NP-completeness) as reductions. A reduction is a mapping from one set to another, so we need to clarify sets and functions. A set is a collection of objects. A function is also a set; in it contains information about how two sets may be related, allowing us the language of 'mapping' one such set to another. 
 
 
 
